@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NebulaUI — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #0d0d10;
+    --bg2:       #131318;
+    --bg3:       #1a1a22;
+    --border:    #252530;
+    --border2:   #2e2e3e;
+    --accent:    #eb4baf;
+    --accent2:   #c23a90;
+    --accent-glow: rgba(235,75,175,0.18);
+    --text:      #d0d0dc;
+    --muted:     #5a5a72;
+    --muted2:    #3a3a50;
+    --green:     #2dc35a;
+    --yellow:    #d2a822;
+    --red:       #d03232;
+    --blue:      #4b9eff;
+    --tag-str:   #e8a86b;
+    --tag-kw:    #eb4baf;
+    --tag-fn:    #7eb8f7;
+    --tag-val:   #7ed4a0;
+    --tag-com:   #4a4a62;
+    --sidebar-w: 260px;
+    --top-h:     56px;
+    --radius:    8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  ::selection { background: var(--accent-glow); color: #fff; }
+
+  /* ── scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ───────────── TOPBAR ───────────── */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--top-h);
+    background: rgba(13,13,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 28px; gap: 18px;
+  }
+  .topbar-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .topbar-logo .logo-mark {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    color: #fff;
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+  .topbar-logo .logo-text {
+    font-size: 16px; font-weight: 700;
+    color: #fff; letter-spacing: -0.3px;
+  }
+  .topbar-logo .logo-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--accent);
+    background: rgba(235,75,175,0.1);
+    border: 1px solid rgba(235,75,175,0.2);
+    padding: 1px 7px; border-radius: 4px;
+  }
+  .topbar-sep { flex: 1; }
+  .topbar-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 4px;
+  }
+
+  /* ───────────── LAYOUT ───────────── */
+  .layout {
+    display: flex;
+    padding-top: var(--top-h);
+    min-height: 100vh;
+  }
+
+  /* ───────────── SIDEBAR ───────────── */
+  .sidebar {
+    position: fixed;
+    top: var(--top-h); left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0 40px;
+  }
+  .sidebar-group { margin-bottom: 8px; }
+  .sidebar-heading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 22px 6px;
+  }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 22px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px; font-weight: 500;
+    transition: color .15s, background .15s;
+    border-left: 2px solid transparent;
+  }
+  .sidebar-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .sidebar-link.active {
+    color: var(--accent); border-left-color: var(--accent);
+    background: rgba(235,75,175,0.06);
+  }
+  .sidebar-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor; opacity: 0.5; flex-shrink: 0;
+  }
+
+  /* ───────────── CONTENT ───────────── */
+  .content {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: 860px;
+    padding: 52px 56px 120px;
+  }
+
+  /* ───────────── SECTIONS ───────────── */
+  .section { margin-bottom: 72px; }
+
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-eyebrow::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--accent-glow), transparent);
+  }
+
+  h1 {
+    font-size: 38px; font-weight: 800;
+    line-height: 1.15; letter-spacing: -1px;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--accent); }
+
+  h2 {
+    font-size: 22px; font-weight: 700;
+    color: #fff; letter-spacing: -0.4px;
+    margin-bottom: 14px;
+  }
+
+  h3 {
+    font-size: 15px; font-weight: 700;
+    color: var(--text); letter-spacing: -0.2px;
+    margin: 28px 0 10px;
+  }
+
+  p { color: var(--text); margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  .lead {
+    font-size: 16px; color: var(--muted);
+    line-height: 1.8; margin-bottom: 0;
+  }
+
+  /* ───────────── DIVIDER ───────────── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* ───────────── HERO BLOCK ───────────── */
+  .hero {
+    padding: 36px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(235,75,175,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: var(--accent);
+    background: rgba(235,75,175,0.1);
+    border: 1px solid rgba(235,75,175,0.2);
+    padding: 3px 9px; border-radius: 4px;
+    display: inline-flex; margin-bottom: 18px;
+  }
+
+  /* ───────────── CODE BLOCKS ───────────── */
+  .code-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin: 16px 0 24px;
+    overflow: hidden;
+    position: relative;
+  }
+  .code-header {
+    display: flex; align-items: center;
+    padding: 9px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .code-dots { display: flex; gap: 5px; margin-left: auto; }
+  .code-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border2);
+  }
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    padding: 18px 20px;
+    overflow-x: auto;
+    color: var(--text);
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 3px 9px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* syntax colors */
+  .kw  { color: var(--tag-kw); }
+  .fn  { color: var(--tag-fn); }
+  .str { color: var(--tag-str); }
+  .val { color: var(--tag-val); }
+  .com { color: var(--tag-com); font-style: italic; }
+  .num { color: #b5a4f5; }
+
+  /* ───────────── INLINE CODE ───────────── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent);
+  }
+
+  /* ───────────── PARAM TABLE ───────────── */
+  .param-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 24px;
+    font-size: 13px;
+  }
+  .param-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted);
+    background: var(--bg3);
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .param-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .param-table tr:last-child td { border-bottom: none; }
+  .param-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .param-name { color: #fff; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .param-type {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--tag-fn);
+  }
+  .param-default {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--tag-val);
+  }
+  .param-req {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    background: rgba(208,50,50,0.15); color: var(--red);
+    border: 1px solid rgba(208,50,50,0.3);
+    padding: 1px 5px; border-radius: 3px; font-weight: 700;
+  }
+  .param-opt {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    background: rgba(90,90,114,0.2); color: var(--muted);
+    border: 1px solid var(--border2);
+    padding: 1px 5px; border-radius: 3px;
+  }
+
+  /* ───────────── METHOD CARD ───────────── */
+  .method-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin: 20px 0 32px;
+    overflow: hidden;
+  }
+  .method-head {
+    padding: 14px 18px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .method-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    color: var(--tag-fn);
+  }
+  .method-ret {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    margin-left: auto;
+  }
+  .method-body { padding: 16px 18px; }
+  .method-body p { margin-bottom: 10px; font-size: 13.5px; }
+
+  /* ───────────── CALLOUT ───────────── */
+  .callout {
+    display: flex; gap: 13px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    margin: 18px 0;
+    font-size: 13.5px;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout.info  { background: rgba(75,158,255,0.08); border: 1px solid rgba(75,158,255,0.2); }
+  .callout.warn  { background: rgba(210,168,35,0.08); border: 1px solid rgba(210,168,35,0.2); }
+  .callout.tip   { background: rgba(45,195,90,0.08);  border: 1px solid rgba(45,195,90,0.2);  }
+  .callout.info  .callout-icon { color: var(--blue);   }
+  .callout.warn  .callout-icon { color: var(--yellow); }
+  .callout.tip   .callout-icon { color: var(--green);  }
+
+  /* ───────────── PILL BADGES ───────────── */
+  .badge {
+    display: inline-flex; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-accent { background: rgba(235,75,175,0.12); color: var(--accent); border: 1px solid rgba(235,75,175,0.25); }
+  .badge-green  { background: rgba(45,195,90,0.12);  color: var(--green);  border: 1px solid rgba(45,195,90,0.25);  }
+  .badge-blue   { background: rgba(75,158,255,0.12); color: var(--blue);   border: 1px solid rgba(75,158,255,0.25); }
+  .badge-muted  { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ───────────── STEP LIST ───────────── */
+  .steps { counter-reset: steps; margin: 18px 0 24px; }
+  .step {
+    counter-increment: steps;
+    display: flex; gap: 16px;
+    margin-bottom: 20px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(235,75,175,0.12);
+    border: 1px solid rgba(235,75,175,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    color: var(--accent);
+  }
+  .step-num::before { content: counter(steps); }
+  .step-body { flex: 1; padding-top: 3px; }
+  .step-body strong { color: #fff; display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* ───────────── WIDGET GRID ───────────── */
+  .widget-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin: 18px 0 28px;
+  }
+  .widget-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    transition: border-color .2s;
+  }
+  .widget-card:hover { border-color: var(--border2); }
+  .widget-card-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700;
+    color: var(--tag-fn); margin-bottom: 6px;
+  }
+  .widget-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* ───────────── RETURN TAG ───────────── */
+  .returns {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--tag-val);
+    background: rgba(126,212,160,0.07);
+    border: 1px solid rgba(126,212,160,0.15);
+    border-radius: 4px; padding: 2px 8px; margin-bottom: 8px;
+  }
+  .returns::before { content: '→'; color: var(--muted); }
+
+  /* ───────────── TOC ACTIVE INDICATOR ───────────── */
+  .toc-active { color: var(--accent) !important; border-left-color: var(--accent) !important; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .content { margin-left: 0; padding: 36px 24px 80px; }
+    .widget-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────── TOPBAR ─────────── -->
+<header class="topbar">
+  <a class="topbar-logo" href="#">
+    <div class="logo-mark">N</div>
+    <span class="logo-text">NebulaUI</span>
+    <span class="logo-sub">v3.4</span>
+  </a>
+  <div class="topbar-sep"></div>
+  <span class="topbar-badge">Roblox · Lua</span>
+</header>
+
+<!-- ─────────── SIDEBAR ─────────── -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Getting Started</div>
+    <a class="sidebar-link active" href="#intro"><span class="sidebar-dot"></span>Introduction</a>
+    <a class="sidebar-link" href="#quickstart"><span class="sidebar-dot"></span>Quick Start</a>
+    <a class="sidebar-link" href="#structure"><span class="sidebar-dot"></span>UI Structure</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Core API</div>
+    <a class="sidebar-link" href="#lib-new"><span class="sidebar-dot"></span>Lib.new()</a>
+    <a class="sidebar-link" href="#create-window"><span class="sidebar-dot"></span>CreateWindow()</a>
+    <a class="sidebar-link" href="#tabs"><span class="sidebar-dot"></span>Tabs & SubTabs</a>
+    <a class="sidebar-link" href="#columns"><span class="sidebar-dot"></span>Columns & Sections</a>
+    <a class="sidebar-link" href="#notify"><span class="sidebar-dot"></span>Notify()</a>
+    <a class="sidebar-link" href="#toggle"><span class="sidebar-dot"></span>Toggle / Show / Hide</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Widgets</div>
+    <a class="sidebar-link" href="#checkbox"><span class="sidebar-dot"></span>AddCheckbox</a>
+    <a class="sidebar-link" href="#slider"><span class="sidebar-dot"></span>AddSlider</a>
+    <a class="sidebar-link" href="#dropdown"><span class="sidebar-dot"></span>AddDropdown</a>
+    <a class="sidebar-link" href="#textbox"><span class="sidebar-dot"></span>AddTextBox</a>
+    <a class="sidebar-link" href="#colorpicker"><span class="sidebar-dot"></span>AddColorPicker</a>
+    <a class="sidebar-link" href="#button"><span class="sidebar-dot"></span>AddButton</a>
+    <a class="sidebar-link" href="#spacer"><span class="sidebar-dot"></span>AddSpacer</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Config System</div>
+    <a class="sidebar-link" href="#config"><span class="sidebar-dot"></span>Save &amp; Load</a>
+    <a class="sidebar-link" href="#flags"><span class="sidebar-dot"></span>Flags</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Key System</div>
+    <a class="sidebar-link" href="#keysystem"><span class="sidebar-dot"></span>CreateKeySystem()</a>
+    <a class="sidebar-link" href="#keytype-static"><span class="sidebar-dot"></span>Static Key</a>
+    <a class="sidebar-link" href="#keytype-url"><span class="sidebar-dot"></span>URL Key</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-heading">Advanced</div>
+    <a class="sidebar-link" href="#accent"><span class="sidebar-dot"></span>Accent Color</a>
+    <a class="sidebar-link" href="#keybind"><span class="sidebar-dot"></span>Keybinds</a>
+    <a class="sidebar-link" href="#unload"><span class="sidebar-dot"></span>Unload</a>
+  </div>
+</nav>
+
+<!-- ─────────── MAIN CONTENT ─────────── -->
+<main class="content">
+
+  <!-- ══════ INTRO ══════ -->
+  <section class="section" id="intro">
+    <div class="section-eyebrow">Documentation</div>
+    <h1>NebulaUI <span>Library</span></h1>
+    <p class="lead">A sleek, fully-featured Roblox executor UI library with tabs, sub-tabs, two-column layouts, a config system, notifications, a key gate, and seven widget types — all styled in a dark matcha/comfort theme.</p>
+
+    <div class="hero" style="margin-top:32px">
+      <span class="hero-tag">Feature Overview</span>
+      <div class="widget-grid" style="margin:0">
+        <div class="widget-card">
+          <div class="widget-card-name">7 Widget Types</div>
+          <p>Checkbox, Slider, Dropdown, TextBox, ColorPicker, Button, Spacer</p>
+        </div>
+        <div class="widget-card">
+          <div class="widget-card-name">Config System</div>
+          <p>JSON save/load with per-widget setter callbacks so the UI auto-reflects loaded values</p>
+        </div>
+        <div class="widget-card">
+          <div class="widget-card-name">Key System</div>
+          <p>Static hardcoded key or URL-fetched key (raw Pastebin + Linkvertise flow)</p>
+        </div>
+        <div class="widget-card">
+          <div class="widget-card-name">Notifications</div>
+          <p>Info / Success / Warning / Error toasts with animated progress bar</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ QUICK START ══════ -->
+  <section class="section" id="quickstart">
+    <div class="section-eyebrow">Getting Started</div>
+    <h2>Quick Start</h2>
+    <p>Load the library with <code>loadstring</code> or a local <code>require</code>, then build your UI in order: create the lib → create a window → add tabs → add sections → add widgets.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><span class="kw">local</span> Lib <span class="kw">=</span> loadstring(game:HttpGet(<span class="str">"https://raw.githubusercontent.com/crackacheeky/NebulaUi-Libary/refs/heads/main/main.lua"</span>))()
+
+<span class="kw">local</span> UI  <span class="kw">=</span> Lib.<span class="fn">new</span>({ Name <span class="kw">=</span> <span class="str">"MyScript"</span> })
+<span class="kw">local</span> Win <span class="kw">=</span> UI:<span class="fn">CreateWindow</span>({
+    Title    <span class="kw">=</span> <span class="str">"MyScript"</span>,
+    Subtitle <span class="kw">=</span> <span class="str">"stable"</span>,
+    User     <span class="kw">=</span> game.Players.LocalPlayer.Name,
+})
+
+<span class="kw">local</span> Tab    <span class="kw">=</span> Win:<span class="fn">AddTab</span>(<span class="str">"Combat"</span>)
+<span class="kw">local</span> L, R   <span class="kw">=</span> Tab:<span class="fn">GetColumns</span>()
+<span class="kw">local</span> Section <span class="kw">=</span> L:<span class="fn">AddSection</span>(<span class="str">"Aimbot"</span>)
+
+Section:<span class="fn">AddCheckbox</span>({
+    Name     <span class="kw">=</span> <span class="str">"Enabled"</span>,
+    Flag     <span class="kw">=</span> <span class="str">"aim_on"</span>,
+    Default  <span class="kw">=</span> <span class="val">false</span>,
+    Keybind  <span class="kw">=</span> <span class="str">"RightShift"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(v) print(<span class="str">"aimbot:"</span>, v) <span class="kw">end</span>,
+})</pre>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✦</span>
+      <div>Press <code>Insert</code> (default) at any time to toggle the UI visibility. This key is customisable via <code>UI:SetToggleKey(Enum.KeyCode.X)</code> or the Config tab's Toggle Key textbox.</div>
+    </div>
+  </section>
+
+  <!-- ══════ STRUCTURE ══════ -->
+  <section class="section" id="structure">
+    <div class="section-eyebrow">Concepts</div>
+    <h2>UI Structure</h2>
+    <p>NebulaUI follows a strict hierarchy. Each level must be created before adding children to it:</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Hierarchy</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+<pre>Lib
+└── Window
+    ├── Tab
+    │   ├── Left Column  →  Section  →  Widgets
+    │   └── Right Column →  Section  →  Widgets
+    └── Tab (with SubTabs)
+        └── SubTab
+            ├── Left Column  →  Section  →  Widgets
+            └── Right Column →  Section  →  Widgets</pre>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Create the library instance</strong><code>Lib.new(opts)</code> — initialises the ScreenGui, config, and toggle listener.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Create a window</strong><code>UI:CreateWindow(opts)</code> — one window per script is typical.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Add tabs</strong><code>Win:AddTab("Name")</code> — tabs appear in the top bar.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Get columns</strong><code>Tab:GetColumns()</code> returns <code>Left, Right</code> — two scrollable panels side by side.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Add sections</strong><code>Column:AddSection("Title")</code> — groups widgets under a labelled heading.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Add widgets</strong>Call <code>Section:AddCheckbox()</code>, <code>Section:AddSlider()</code>, etc.</div></div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ══════ LIB.NEW ══════ -->
+  <section class="section" id="lib-new">
+    <div class="section-eyebrow">Core API</div>
+    <h2>Lib.new( opts )</h2>
+    <p>Creates the library instance. Call this once at the top of your script.</p>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td class="param-default">"NebulaUI"</td><td>Prefix used for config save files (<code>Name_configname.json</code>).</td></tr>
+      <tr><td class="param-name">ToggleKey</td><td class="param-type">Enum.KeyCode</td><td class="param-default">KeyCode.Insert</td><td>Key to show/hide all windows.</td></tr>
+    </table>
+    <div class="returns">Lib instance</div>
+  </section>
+
+  <!-- ══════ CREATEWINDOW ══════ -->
+  <section class="section" id="create-window">
+    <div class="section-eyebrow">Core API</div>
+    <h2>UI:CreateWindow( opts )</h2>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Script"</td><td>Window title shown in the top bar.</td></tr>
+      <tr><td class="param-name">Subtitle</td><td class="param-type">string</td><td class="param-default">"stable"</td><td>Small accent badge next to the title (e.g. "beta", "v1.2").</td></tr>
+      <tr><td class="param-name">User</td><td class="param-type">string</td><td class="param-default">""</td><td>Username shown on the right of the top bar.</td></tr>
+      <tr><td class="param-name">Size</td><td class="param-type">UDim2</td><td class="param-default">700×490</td><td>Window size.</td></tr>
+      <tr><td class="param-name">Position</td><td class="param-type">UDim2</td><td class="param-default">Centered</td><td>Window starting position.</td></tr>
+    </table>
+    <div class="returns">Window object</div>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ</span>
+      <div>The window is draggable by the top bar. The red ✕ button hides the window (it can be restored by pressing the toggle key).</div>
+    </div>
+  </section>
+
+  <!-- ══════ TABS ══════ -->
+  <section class="section" id="tabs">
+    <div class="section-eyebrow">Core API</div>
+    <h2>Tabs &amp; SubTabs</h2>
+
+    <div class="method-card">
+      <div class="method-head">
+        <span class="method-name">Win:AddTab( tabName )</span>
+        <span class="method-ret">→ Tab</span>
+      </div>
+      <div class="method-body">
+        <p>Adds a tab button to the top navigation row. The first tab added is activated automatically.</p>
+      </div>
+    </div>
+
+    <div class="method-card">
+      <div class="method-head">
+        <span class="method-name">Tab:AddSubTab( subName )</span>
+        <span class="method-ret">→ SubTab</span>
+      </div>
+      <div class="method-body">
+        <p>Adds a sub-tab row inside a tab. When sub-tabs are present the default two-column layout is replaced by the sub-tab's own columns. Call <code>SubTab:GetColumns()</code> to get those columns.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua — SubTabs</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><span class="kw">local</span> Tab     <span class="kw">=</span> Win:<span class="fn">AddTab</span>(<span class="str">"Combat"</span>)
+<span class="kw">local</span> AimSub  <span class="kw">=</span> Tab:<span class="fn">AddSubTab</span>(<span class="str">"Aimbot"</span>)
+<span class="kw">local</span> TrigSub <span class="kw">=</span> Tab:<span class="fn">AddSubTab</span>(<span class="str">"Triggerbot"</span>)
+
+<span class="kw">local</span> AL, AR <span class="kw">=</span> AimSub:<span class="fn">GetColumns</span>()
+AL:<span class="fn">AddSection</span>(<span class="str">"Settings"</span>):<span class="fn">AddCheckbox</span>({ Name <span class="kw">=</span> <span class="str">"Enabled"</span>, Flag <span class="kw">=</span> <span class="str">"aim_on"</span> })</pre>
+    </div>
+  </section>
+
+  <!-- ══════ COLUMNS ══════ -->
+  <section class="section" id="columns">
+    <div class="section-eyebrow">Core API</div>
+    <h2>Columns &amp; Sections</h2>
+
+    <div class="method-card">
+      <div class="method-head">
+        <span class="method-name">Tab:GetColumns()</span>
+        <span class="method-ret">→ Left, Right</span>
+      </div>
+      <div class="method-body"><p>Returns the two scrollable column objects for a tab without sub-tabs.</p></div>
+    </div>
+
+    <div class="method-card">
+      <div class="method-head">
+        <span class="method-name">SubTab:GetColumns()</span>
+        <span class="method-ret">→ Left, Right</span>
+      </div>
+      <div class="method-body"><p>Same as above but for a specific sub-tab.</p></div>
+    </div>
+
+    <div class="method-card">
+      <div class="method-head">
+        <span class="method-name">Column:AddSection( title )</span>
+        <span class="method-ret">→ Section</span>
+      </div>
+      <div class="method-body">
+        <p>Adds a labelled group inside a column. Pass an empty string <code>""</code> for a section with no heading.</p>
+        <p>All widget methods (<code>AddCheckbox</code>, <code>AddSlider</code>, etc.) live on the returned Section object.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ NOTIFY ══════ -->
+  <section class="section" id="notify">
+    <div class="section-eyebrow">Core API</div>
+    <h2>UI:Notify( opts )</h2>
+    <p>Shows a toast notification in the bottom-right corner with a progress bar that shrinks over the duration.</p>
+
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Notice"</td><td>Bold heading text.</td></tr>
+      <tr><td class="param-name">Body</td><td class="param-type">string</td><td class="param-default">""</td><td>Description text (wraps automatically).</td></tr>
+      <tr><td class="param-name">Type</td><td class="param-type">string</td><td class="param-default">"Info"</td><td><code>"Info"</code> <code>"Success"</code> <code>"Warning"</code> <code>"Error"</code> — controls accent colour.</td></tr>
+      <tr><td class="param-name">Duration</td><td class="param-type">number</td><td class="param-default">4</td><td>Seconds before auto-dismiss.</td></tr>
+    </table>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> <span class="str">"Saved!"</span>, Body <span class="kw">=</span> <span class="str">"Config written to disk."</span>, Type <span class="kw">=</span> <span class="str">"Success"</span>, Duration <span class="kw">=</span> <span class="num">3</span> })
+UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> <span class="str">"Error"</span>,  Body <span class="kw">=</span> <span class="str">"writefile not supported."</span>,  Type <span class="kw">=</span> <span class="str">"Error"</span>   })
+UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> <span class="str">"Tip"</span>,   Body <span class="kw">=</span> <span class="str">"Press Insert to toggle."</span>,     Type <span class="kw">=</span> <span class="str">"Warning"</span> })</pre>
+    </div>
+  </section>
+
+  <!-- ══════ TOGGLE ══════ -->
+  <section class="section" id="toggle">
+    <div class="section-eyebrow">Core API</div>
+    <h2>Toggle / Show / Hide</h2>
+
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:Toggle()</span></div>
+      <div class="method-body"><p>Reads the actual current visibility of all windows and flips it. Always in sync even if <code>Win.Root.Visible</code> was set externally.</p></div>
+    </div>
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:Show()</span></div>
+      <div class="method-body"><p>Makes all windows visible and sets <code>self.Shown = true</code>.</p></div>
+    </div>
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:Hide()</span></div>
+      <div class="method-body"><p>Hides all windows and sets <code>self.Shown = false</code>.</p></div>
+    </div>
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:SetToggleKey( Enum.KeyCode )</span></div>
+      <div class="method-body"><p>Changes the global toggle key at runtime. The closure that was created at startup captures the key table by reference, so this always takes effect immediately.</p></div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ══════ WIDGETS INTRO ══════ -->
+  <section class="section" id="widgets-overview">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>Widget Overview</h2>
+    <p>Every widget is added to a <strong>Section</strong> object and returns a controller object with at minimum <code>:Get()</code> and <code>:Set(v)</code> methods. All widgets that accept a <code>Flag</code> are automatically registered with the config system.</p>
+
+    <div class="widget-grid">
+      <div class="widget-card"><div class="widget-card-name">AddCheckbox</div><p>Toggle on/off with optional clickable keybind badge (rebindable in-game)</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddSlider</div><p>Draggable range slider with optional decimal precision and suffix</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddDropdown</div><p>Scrollable list picker with chevron arrow and live rebuild support</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddTextBox</div><p>Free-text input, trims on focus-lost, fires callback on confirm</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddColorPicker</div><p>SV square + hue bar + hex input, full color32 output</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddButton</div><p>Clickable button with press animation and callback</p></div>
+      <div class="widget-card"><div class="widget-card-name">AddSpacer</div><p>Empty vertical gap for visual grouping</p></div>
+    </div>
+  </section>
+
+  <!-- ══════ CHECKBOX ══════ -->
+  <section class="section" id="checkbox">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddCheckbox( opts )</h2>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Label text. Default: <code>"Option"</code>.</td></tr>
+      <tr><td class="param-name">Default</td><td class="param-type">boolean</td><td><span class="param-opt">opt</span></td><td>Initial state. Default: <code>false</code>.</td></tr>
+      <tr><td class="param-name">Flag</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Config key. Required for save/load to work.</td></tr>
+      <tr><td class="param-name">Keybind</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Initial <code>Enum.KeyCode</code> name (e.g. <code>"RightShift"</code>). Renders a clickable badge — click it then press any key to rebind in-game. Press <kbd>Esc</kbd> to cancel.</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function(bool)</td><td><span class="param-opt">opt</span></td><td>Fires on toggle with the new state.</td></tr>
+    </table>
+    <div class="returns">{ :Get() → bool, :Set(bool) }</div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><span class="kw">local</span> cb <span class="kw">=</span> Section:<span class="fn">AddCheckbox</span>({
+    Name     <span class="kw">=</span> <span class="str">"Silent Aim"</span>,
+    Default  <span class="kw">=</span> <span class="val">false</span>,
+    Flag     <span class="kw">=</span> <span class="str">"silent_on"</span>,
+    Keybind  <span class="kw">=</span> <span class="str">"RightAlt"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(v)
+        print(<span class="str">"Silent aim:"</span>, v)
+    <span class="kw">end</span>,
+})
+
+cb:<span class="fn">Set</span>(<span class="val">true</span>)
+print(cb:<span class="fn">Get</span>())</pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠</span>
+      <div>The keybind badge is only rendered when <code>Keybind</code> is present in the options table — even passing <code>Keybind = ""</code> will render it. Omitting the key entirely hides it.</div>
+    </div>
+  </section>
+
+  <!-- ══════ SLIDER ══════ -->
+  <section class="section" id="slider">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddSlider( opts )</h2>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Label text.</td></tr>
+      <tr><td class="param-name">Min</td><td class="param-type">number</td><td><span class="param-opt">opt</span></td><td>Minimum value. Default: <code>0</code>.</td></tr>
+      <tr><td class="param-name">Max</td><td class="param-type">number</td><td><span class="param-opt">opt</span></td><td>Maximum value. Default: <code>100</code>.</td></tr>
+      <tr><td class="param-name">Default</td><td class="param-type">number</td><td><span class="param-opt">opt</span></td><td>Starting value. Clamped to [Min, Max].</td></tr>
+      <tr><td class="param-name">Decimals</td><td class="param-type">integer</td><td><span class="param-opt">opt</span></td><td>Decimal places in display value. Default: <code>0</code> (integer).</td></tr>
+      <tr><td class="param-name">Suffix</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Text appended to the value display, e.g. <code>" studs"</code>.</td></tr>
+      <tr><td class="param-name">Flag</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Config key.</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function(number)</td><td><span class="param-opt">opt</span></td><td>Fires every drag frame with the current value.</td></tr>
+    </table>
+    <div class="returns">{ :Get() → number, :Set(number) }</div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddSlider</span>({
+    Name     <span class="kw">=</span> <span class="str">"Walk Speed"</span>,
+    Min      <span class="kw">=</span> <span class="num">16</span>,  Max <span class="kw">=</span> <span class="num">300</span>,  Default <span class="kw">=</span> <span class="num">16</span>,
+    Flag     <span class="kw">=</span> <span class="str">"move_speed"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(v)
+        <span class="kw">local</span> h <span class="kw">=</span> player.Character <span class="kw">and</span> player.Character:FindFirstChild(<span class="str">"Humanoid"</span>)
+        <span class="kw">if</span> h <span class="kw">then</span> h.WalkSpeed <span class="kw">=</span> v <span class="kw">end</span>
+    <span class="kw">end</span>,
+})
+
+Section:<span class="fn">AddSlider</span>({
+    Name     <span class="kw">=</span> <span class="str">"FOV Radius"</span>,
+    Min      <span class="kw">=</span> <span class="num">10</span>,  Max <span class="kw">=</span> <span class="num">600</span>, Default <span class="kw">=</span> <span class="num">120</span>,
+    Suffix   <span class="kw">=</span> <span class="str">" px"</span>,
+    Decimals <span class="kw">=</span> <span class="num">0</span>,
+    Flag     <span class="kw">=</span> <span class="str">"aim_fov"</span>,
+})</pre>
+    </div>
+  </section>
+
+  <!-- ══════ DROPDOWN ══════ -->
+  <section class="section" id="dropdown">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddDropdown( opts )</h2>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Label above the box.</td></tr>
+      <tr><td class="param-name">Items</td><td class="param-type">string[]</td><td><span class="param-opt">opt</span></td><td>List of option strings.</td></tr>
+      <tr><td class="param-name">Default</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Initially selected item. Falls back to <code>Items[1]</code>.</td></tr>
+      <tr><td class="param-name">Flag</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Config key.</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function(string)</td><td><span class="param-opt">opt</span></td><td>Fires when an item is selected.</td></tr>
+    </table>
+    <div class="returns">{ :Get() → string, :Set(string), :Rebuild(string[]) }</div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✦</span>
+      <div><strong>:Rebuild(newItems)</strong> replaces the dropdown's option list at runtime without recreating the widget. Useful for dynamic lists like player names.</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><span class="kw">local</span> targetDrop <span class="kw">=</span> Section:<span class="fn">AddDropdown</span>({
+    Name  <span class="kw">=</span> <span class="str">"Target Player"</span>,
+    Items <span class="kw">=</span> { <span class="str">"(none)"</span> },
+    Flag  <span class="kw">=</span> <span class="str">"target_plr"</span>,
+})
+
+refreshBtn:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Refresh"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    <span class="kw">local</span> names <span class="kw">=</span> {}
+    <span class="kw">for</span> _, p <span class="kw">in</span> ipairs(game.Players:GetPlayers()) <span class="kw">do</span>
+        <span class="kw">if</span> p ~<span class="kw">=</span> game.Players.LocalPlayer <span class="kw">then</span>
+            table.insert(names, p.Name)
+        <span class="kw">end</span>
+    <span class="kw">end</span>
+    targetDrop:<span class="fn">Rebuild</span>(#names > <span class="num">0</span> <span class="kw">and</span> names <span class="kw">or</span> { <span class="str">"(none)"</span> })
+<span class="kw">end</span> })</pre>
+    </div>
+  </section>
+
+  <!-- ══════ TEXTBOX ══════ -->
+  <section class="section" id="textbox">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddTextBox( opts )</h2>
+    <p>A free-text input field. The callback fires when the user defocuses (presses Enter or clicks away). The value is automatically trimmed of leading/trailing whitespace.</p>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Label above the input.</td></tr>
+      <tr><td class="param-name">Default</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Initial text value.</td></tr>
+      <tr><td class="param-name">Placeholder</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Greyed hint text shown when empty.</td></tr>
+      <tr><td class="param-name">Flag</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Config key.</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function(string)</td><td><span class="param-opt">opt</span></td><td>Fires on focus-lost with the trimmed value.</td></tr>
+    </table>
+    <div class="returns">{ :Get() → string, :Set(string) }</div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua — Toggle key via TextBox</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddTextBox</span>({
+    Name        <span class="kw">=</span> <span class="str">"Toggle Key"</span>,
+    Default     <span class="kw">=</span> <span class="str">"Insert"</span>,
+    Placeholder <span class="kw">=</span> <span class="str">"e.g. Insert, RightShift, F5..."</span>,
+    Flag        <span class="kw">=</span> <span class="str">"ui_key"</span>,
+    Callback    <span class="kw">=</span> <span class="kw">function</span>(v)
+        <span class="kw">local</span> kc <span class="kw">=</span> Enum.KeyCode[v]
+        <span class="kw">if</span> kc <span class="kw">then</span>
+            UI:<span class="fn">SetToggleKey</span>(kc)
+            UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> <span class="str">"Keybind"</span>, Body <span class="kw">=</span> <span class="str">"Set to: "</span> .. v, Type <span class="kw">=</span> <span class="str">"Info"</span> })
+        <span class="kw">end</span>
+    <span class="kw">end</span>,
+})</pre>
+    </div>
+  </section>
+
+  <!-- ══════ COLOR PICKER ══════ -->
+  <section class="section" id="colorpicker">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddColorPicker( opts )</h2>
+    <p>An inline color picker with a saturation/value square, a hue bar, and a hex input field. Clicking the color swatch toggles the panel open/closed.</p>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Label text.</td></tr>
+      <tr><td class="param-name">Default</td><td class="param-type">Color3</td><td><span class="param-opt">opt</span></td><td>Starting color. Default: accent pink.</td></tr>
+      <tr><td class="param-name">Flag</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Config key. Stored as <code>{R, G, B}</code> (0–1 floats).</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function(Color3)</td><td><span class="param-opt">opt</span></td><td>Fires continuously as the user drags.</td></tr>
+    </table>
+    <div class="returns">{ :Get() → Color3, :Set(Color3) }</div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddColorPicker</span>({
+    Name     <span class="kw">=</span> <span class="str">"ESP Color"</span>,
+    Default  <span class="kw">=</span> Color3.fromRGB(<span class="num">0</span>, <span class="num">255</span>, <span class="num">200</span>),
+    Flag     <span class="kw">=</span> <span class="str">"esp_col"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(c)
+        myHighlight.FillColor <span class="kw">=</span> c
+    <span class="kw">end</span>,
+})</pre>
+    </div>
+  </section>
+
+  <!-- ══════ BUTTON ══════ -->
+  <section class="section" id="button">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddButton( opts )</h2>
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">Name</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Button label text.</td></tr>
+      <tr><td class="param-name">Callback</td><td class="param-type">function()</td><td><span class="param-opt">opt</span></td><td>Fires on click with a brief flash animation.</td></tr>
+    </table>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Teleport to Spawn"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    player.Character:MoveTo(workspace.SpawnLocation.Position)
+<span class="kw">end</span> })
+
+Section:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Reset Character"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    player.Character:FindFirstChildOfClass(<span class="str">"Humanoid"</span>).Health <span class="kw">=</span> <span class="num">0</span>
+<span class="kw">end</span> })</pre>
+    </div>
+  </section>
+
+  <!-- ══════ SPACER ══════ -->
+  <section class="section" id="spacer">
+    <div class="section-eyebrow">Widgets</div>
+    <h2>AddSpacer( height? )</h2>
+    <p>Inserts a blank vertical gap. Pass an optional pixel height (default <code>6</code>) to control the size.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+<pre>Section:<span class="fn">AddSpacer</span>()
+Section:<span class="fn">AddSpacer</span>(<span class="num">16</span>)</pre>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ══════ CONFIG ══════ -->
+  <section class="section" id="config">
+    <div class="section-eyebrow">Config System</div>
+    <h2>Save &amp; Load</h2>
+    <p>NebulaUI has a built-in JSON config system powered by <code>writefile</code> / <code>readfile</code>. Files are saved as <code>Name_configname.json</code> in the executor's workspace folder.</p>
+
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI.Cfg:save( configName )</span><span class="method-ret">→ ok, message</span></div>
+      <div class="method-body"><p>Serialises all registered flags to JSON and writes them to disk. Returns <code>true, "Saved"</code> on success.</p></div>
+    </div>
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI.Cfg:load( configName )</span><span class="method-ret">→ ok, message</span></div>
+      <div class="method-body">
+        <p>Reads the JSON file, updates all flag values, then fires every registered widget setter so the visual state updates automatically — sliders move, checkboxes flip, dropdowns reselect, colour pickers update their swatch.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Save Config"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    <span class="kw">local</span> name <span class="kw">=</span> myNameBox:<span class="fn">Get</span>()
+    <span class="kw">local</span> ok, msg <span class="kw">=</span> UI.Cfg:<span class="fn">save</span>(name)
+    UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> ok <span class="kw">and</span> <span class="str">"Saved"</span> <span class="kw">or</span> <span class="str">"Error"</span>, Body <span class="kw">=</span> msg,
+        Type <span class="kw">=</span> ok <span class="kw">and</span> <span class="str">"Success"</span> <span class="kw">or</span> <span class="str">"Error"</span> })
+<span class="kw">end</span> })
+
+Section:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Load Config"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    <span class="kw">local</span> name <span class="kw">=</span> myNameBox:<span class="fn">Get</span>()
+    <span class="kw">local</span> ok, msg <span class="kw">=</span> UI.Cfg:<span class="fn">load</span>(name)
+    UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> ok <span class="kw">and</span> <span class="str">"Loaded"</span> <span class="kw">or</span> <span class="str">"Error"</span>, Body <span class="kw">=</span> msg,
+        Type <span class="kw">=</span> ok <span class="kw">and</span> <span class="str">"Info"</span> <span class="kw">or</span> <span class="str">"Error"</span> })
+<span class="kw">end</span> })</pre>
+    </div>
+  </section>
+
+  <!-- ══════ FLAGS ══════ -->
+  <section class="section" id="flags">
+    <div class="section-eyebrow">Config System</div>
+    <h2>Flags</h2>
+    <p>A flag is a string key used to identify a widget's value in the config store. Any widget with a <code>Flag</code> field is automatically registered. You can read and write flags manually:</p>
+
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:GetFlag( flag )</span><span class="method-ret">→ value</span></div>
+      <div class="method-body"><p>Returns the current stored value for a flag key.</p></div>
+    </div>
+    <div class="method-card">
+      <div class="method-head"><span class="method-name">UI:SetFlag( flag, value )</span></div>
+      <div class="method-body"><p>Writes a value into the flag store without going through a widget. Useful for storing computed state.</p></div>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ</span>
+      <div>Flag names must be unique across your entire script. Duplicate flags on different widgets will cause them to share state and overwrite each other.</div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ══════ KEY SYSTEM ══════ -->
+  <section class="section" id="keysystem">
+    <div class="section-eyebrow">Key System</div>
+    <h2>UI:CreateKeySystem( opts )</h2>
+    <p>Call <strong>after</strong> <code>CreateWindow()</code>. The library immediately hides all windows, then either validates a cached key and shows the UI, or presents the key entry dialog. On success the UI becomes visible and <code>OnSuccess</code> fires.</p>
+
+    <table class="param-table">
+      <tr><th>Option</th><th>Type</th><th>Tag</th><th>Description</th></tr>
+      <tr><td class="param-name">KeyType</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td><code>"static"</code> or <code>"url"</code>. Default: <code>"static"</code>.</td></tr>
+      <tr><td class="param-name">Key</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td><strong>Static mode only.</strong> The hardcoded key string users must enter.</td></tr>
+      <tr><td class="param-name">KeyUrl</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td><strong>URL mode only.</strong> Raw URL whose body is the correct key (e.g. a raw Pastebin link).</td></tr>
+      <tr><td class="param-name">GetKeyUrl</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>The link copied to clipboard when the user clicks <em>Get Key</em> (e.g. your Linkvertise link).</td></tr>
+      <tr><td class="param-name">Title</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Key dialog title.</td></tr>
+      <tr><td class="param-name">Subtitle</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Badge text under the title.</td></tr>
+      <tr><td class="param-name">SaveName</td><td class="param-type">string</td><td><span class="param-opt">opt</span></td><td>Filename prefix for caching the key (<code>SaveName.txt</code>). Default: <code>"NebulaKey"</code>.</td></tr>
+      <tr><td class="param-name">OnSuccess</td><td class="param-type">function()</td><td><span class="param-opt">opt</span></td><td>Fires after the key is accepted and the UI becomes visible.</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════ STATIC KEY ══════ -->
+  <section class="section" id="keytype-static">
+    <div class="section-eyebrow">Key System</div>
+    <h2>Static Key</h2>
+    <p>The simplest setup. Users must enter a key string that matches exactly what you set in <code>Key</code>. The accepted key is cached in <code>SaveName.txt</code> so the user only has to enter it once per PC.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua — Static Key</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>UI:<span class="fn">CreateKeySystem</span>({
+    KeyType    <span class="kw">=</span> <span class="str">"static"</span>,
+    Key        <span class="kw">=</span> <span class="str">"NEBULA-FREE-2025"</span>,
+    GetKeyUrl  <span class="kw">=</span> <span class="str">"https://discord.gg/yourserver"</span>,
+    Title      <span class="kw">=</span> <span class="str">"MyScript"</span>,
+    Subtitle   <span class="kw">=</span> <span class="str">"key required"</span>,
+    SaveName   <span class="kw">=</span> <span class="str">"MyScriptKey"</span>,
+    OnSuccess  <span class="kw">=</span> <span class="kw">function</span>() <span class="kw">end</span>,
+})</pre>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✦</span>
+      <div>Point <code>GetKeyUrl</code> to your Discord server, a Linktree, or any page where users can find the key. Clicking <em>Get Key</em> copies the URL to their clipboard.</div>
+    </div>
+  </section>
+
+  <!-- ══════ URL KEY ══════ -->
+  <section class="section" id="keytype-url">
+    <div class="section-eyebrow">Key System</div>
+    <h2>URL Key (Linkvertise → Pastebin)</h2>
+    <p>This mode fetches the correct key from a raw URL at verification time. This lets you rotate keys by just updating your Pastebin — no script update needed.</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">
+        <strong>Create a raw Pastebin</strong>
+        Go to <code>pastebin.com/</code>, create a new paste containing only the key string (e.g. <code>NEBULA-2025-XJ7</code>). Copy the raw URL: <code>https://pastebin.com/raw/XXXXXXXX</code>.
+      </div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">
+        <strong>Create a Linkvertise redirect</strong>
+        Set up a Linkvertise link that redirects to your raw Pastebin URL after the user completes the offer. This is your <code>GetKeyUrl</code>.
+      </div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">
+        <strong>User flow</strong>
+        User clicks <em>Get Key</em> → Linkvertise link is copied → they complete the page → land on raw Pastebin → copy the key → paste into the dialog → click <em>Check Key</em>.
+      </div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">
+        <strong>Verification</strong>
+        The library calls <code>HttpGet(KeyUrl)</code>, trims the response, and compares it to what the user typed. On re-execute, the cached key is re-validated against the current Pastebin content.
+      </div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua — URL Key</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>UI:<span class="fn">CreateKeySystem</span>({
+    KeyType    <span class="kw">=</span> <span class="str">"url"</span>,
+    KeyUrl     <span class="kw">=</span> <span class="str">"https://pastebin.com/raw/YourPastebinID"</span>,
+    GetKeyUrl  <span class="kw">=</span> <span class="str">"https://linkvertise.com/yourlink"</span>,
+    Title      <span class="kw">=</span> <span class="str">"MyScript"</span>,
+    Subtitle   <span class="kw">=</span> <span class="str">"key required"</span>,
+    SaveName   <span class="kw">=</span> <span class="str">"MyScriptKey"</span>,
+    OnSuccess  <span class="kw">=</span> <span class="kw">function</span>() <span class="kw">end</span>,
+})</pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠</span>
+      <div><strong>HTTP must be enabled</strong> in your Roblox game settings for <code>HttpGet</code> to work. If the fetch fails the check button shows "Invalid key" — users should try again.</div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ══════ ACCENT ══════ -->
+  <section class="section" id="accent">
+    <div class="section-eyebrow">Advanced</div>
+    <h2>Accent Color</h2>
+    <p>The accent colour (default pink <code>#EB4BAF</code>) is applied to sliders, checkboxes, tab indicators, badges, scrollbars, and the key system. Change it at any time:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>UI:<span class="fn">SetAccent</span>(Color3.fromRGB(<span class="num">80</span>, <span class="num">200</span>, <span class="num">120</span>))
+
+Section:<span class="fn">AddColorPicker</span>({
+    Name     <span class="kw">=</span> <span class="str">"Accent Color"</span>,
+    Default  <span class="kw">=</span> Color3.fromRGB(<span class="num">235</span>, <span class="num">75</span>, <span class="num">175</span>),
+    Flag     <span class="kw">=</span> <span class="str">"ui_accent"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(c) UI:<span class="fn">SetAccent</span>(c) <span class="kw">end</span>,
+})</pre>
+    </div>
+  </section>
+
+  <!-- ══════ KEYBIND ══════ -->
+  <section class="section" id="keybind">
+    <div class="section-eyebrow">Advanced</div>
+    <h2>Checkbox Keybinds</h2>
+    <p>Any <code>AddCheckbox</code> can have a keybind badge. The badge is interactive — clicking it enters listening mode, the next key pressed becomes the new bind. Press <kbd>Esc</kbd> to cancel without changing.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddCheckbox</span>({
+    Name    <span class="kw">=</span> <span class="str">"Noclip"</span>,
+    Flag    <span class="kw">=</span> <span class="str">"noclip_on"</span>,
+    Keybind <span class="kw">=</span> <span class="str">"V"</span>,
+    Callback <span class="kw">=</span> <span class="kw">function</span>(v) <span class="com">--[[ toggle noclip ]]</span> <span class="kw">end</span>,
+})</pre>
+    </div>
+
+    <h3>Valid KeyCode names</h3>
+    <p>Any <code>Enum.KeyCode</code> name works. Common ones:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 20px">
+      <code>Insert</code><code>Delete</code><code>Home</code><code>End</code>
+      <code>RightShift</code><code>LeftShift</code><code>RightControl</code><code>LeftControl</code>
+      <code>RightAlt</code><code>F1</code>–<code>F12</code>
+      <code>V</code><code>X</code><code>Z</code><code>BackQuote</code>
+    </div>
+  </section>
+
+  <!-- ══════ UNLOAD ══════ -->
+  <section class="section" id="unload">
+    <div class="section-eyebrow">Advanced</div>
+    <h2>Unload</h2>
+    <p>Destroys the entire ScreenGui. You must also disconnect any <code>RunService</code> / <code>UserInputService</code> connections your script created before calling this, as the library only cleans up its own listeners.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">Lua</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre>Section:<span class="fn">AddButton</span>({ Name <span class="kw">=</span> <span class="str">"Unload UI"</span>, Callback <span class="kw">=</span> <span class="kw">function</span>()
+    UI:<span class="fn">Notify</span>({ Title <span class="kw">=</span> <span class="str">"Closing"</span>, Body <span class="kw">=</span> <span class="str">"Goodbye!"</span>, Type <span class="kw">=</span> <span class="str">"Warning"</span>, Duration <span class="kw">=</span> <span class="num">1</span> })
+    task.delay(<span class="num">1.2</span>, <span class="kw">function</span>()
+        myLoop:Disconnect()
+        myInputConn:Disconnect()
+        UI:<span class="fn">Unload</span>()
+    <span class="kw">end</span>)
+<span class="kw">end</span> })</pre>
+    </div>
+
+    <div style="margin-top:60px;padding:24px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);text-align:center">
+      <p style="color:var(--muted);font-size:13px;margin:0">NebulaUI v3.4 &nbsp;·&nbsp; Lua · Roblox &nbsp;·&nbsp; Dark Matcha Theme</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = 'copy', 1800);
+    });
+  }
+
+  const links = document.querySelectorAll('.sidebar-link');
+  const sections = document.querySelectorAll('section[id]');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector('.sidebar-link[href="#' + e.target.id + '"]');
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
